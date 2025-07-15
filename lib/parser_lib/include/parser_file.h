@@ -1,0 +1,41 @@
+#ifndef parser_file_h
+#define parser_file_h
+
+#define MAX_TANKS 10
+#define MAX_ACTUATORS 20
+#define MAX_HEATERS 10
+#define MAX_ID_LENGTH 10
+
+typedef struct {
+    int id;
+    float volume, capacity, conc, temp;
+} Tank;
+
+//pump and valve:
+typedef struct{
+    char id[MAX_ID_LENGTH];  // Changed to string to handle IDs like "V12", "P21"
+    int from, to, max_flow;
+} Attuator;     
+
+typedef struct {
+    char id[MAX_ID_LENGTH];  // Changed to string to handle IDs like "H2"
+    int tank_id, power, watt_per_degree;
+} Heather;
+
+// Structure to hold all parsed configuration data
+typedef struct {
+    Tank tanks[MAX_TANKS];
+    Attuator actuators[MAX_ACTUATORS];
+    Heather heaters[MAX_HEATERS];
+    int tank_count;
+    int actuator_count;
+    int heater_count;
+    float evap_coeff;
+    float delta_t;
+} ConfigData;
+
+// Function declarations
+int read_csv_file_config(ConfigData* config);
+void print_config_data(ConfigData* config);
+
+#endif
