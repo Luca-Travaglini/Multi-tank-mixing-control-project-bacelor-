@@ -4,10 +4,10 @@
 
 #include "parser_file.h"
 
-int read_csv_file_config(ConfigData* config) {
-    FILE *file = fopen("config_files_and_rules/config1.csv", "r");
+int read_csv_file_config(ConfigData* config, const char* filename) {
+    FILE *file = fopen(filename, "r");
     if (file == NULL) {
-        printf("Error: Could not open config_files_and_rules/config1.csv file\n");
+        printf("Error: Could not open %s file\n", filename);
         return -1;  // Return error code
     }
     
@@ -93,7 +93,6 @@ int read_csv_file_config(ConfigData* config) {
 
 void print_config_data(ConfigData* config) {
     printf("\n=== CONFIGURATION DATA ===\n");
-    printf("Configuration file: config1.csv\n");
     
     // Print global configuration parameters
     printf("\n--- Global Parameters ---\n");
@@ -135,5 +134,13 @@ void print_config_data(ConfigData* config) {
     }
     
     printf("=== END CONFIGURATION ===\n\n");
+}
+
+void list_available_config_files(const char* directory) {
+    printf("Available CSV configuration files:\n");
+    printf("  1. %s/config1.csv\n", directory);
+    printf("  2. %s/config2.csv\n", directory);
+    printf("  3. %s/config3.csv\n", directory);
+    printf("\n");
 }
 
