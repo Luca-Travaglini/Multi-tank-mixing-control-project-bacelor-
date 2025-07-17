@@ -6,6 +6,8 @@
 #define MAX_HEATERS 10
 #define MAX_ID_LENGTH 10
 
+#include <stdbool.h>
+
 typedef struct {
     int id;
     float volume, capacity, conc, temp;
@@ -13,13 +15,15 @@ typedef struct {
 
 //pump and valve:
 typedef struct{
-    char id[MAX_ID_LENGTH];  // Changed to string to handle IDs like "V12", "P21"
+    char id[MAX_ID_LENGTH];  // Handle IDs like "V12", "P21"
     int from, to, max_flow;
+    bool state;  // true for open, false for closed
 } Attuator;     
 
 typedef struct {
-    char id[MAX_ID_LENGTH];  // Changed to string to handle IDs like "H2"
+    char id[MAX_ID_LENGTH];  //  Handle IDs like "H2"
     int tank_id, power, watt_per_degree;
+    bool state;  // true if on, false if off
 } Heather;
 
 // Structure to hold all parsed configuration data

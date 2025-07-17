@@ -1,3 +1,5 @@
+# ./lib/parser_lib/CMakeLists.txt
+
 cmake_minimum_required( version 3.10.2 )
 
 project( parser_lib  VERSION 0.9 LANGUAGES C DESCRIPTION "Parser Library and structure of the component." )

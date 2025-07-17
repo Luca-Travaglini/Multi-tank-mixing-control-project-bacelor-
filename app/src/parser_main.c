@@ -7,7 +7,7 @@ int main() {
     printf("Testing CSV Parser...\n\n");
     
     // List available configuration files
-    list_available_config_files("config_files_and_rules");
+    list_available_config_files("../config_files_and_rules");
     
     // Prompt user for filename
     char filename[256];
@@ -19,11 +19,11 @@ int main() {
     if (scanf("%d", &choice) == 1) {
         // Check if user entered a valid number 1, 2, or 3
         if (choice == 1) {
-            strcpy(filename, "config_files_and_rules/config1.csv");
+            strcpy(filename, "../config_files_and_rules/config1.csv");
         } else if (choice == 2) {
-            strcpy(filename, "config_files_and_rules/config2.csv");
+            strcpy(filename, "../config_files_and_rules/config2.csv");
         } else if (choice == 3) {
-            strcpy(filename, "config_files_and_rules/config3.csv");
+            strcpy(filename, "../config_files_and_rules/config3.csv");
         } else {
             printf("Error: Invalid choice! Please enter 1, 2, or 3.\n");
             return 1;
