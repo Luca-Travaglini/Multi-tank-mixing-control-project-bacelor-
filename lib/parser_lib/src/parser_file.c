@@ -2,14 +2,25 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "parser_file.h"
+#include "../include/parser_file.h"
 
 int read_csv_file_config(ConfigData* config, const char* filename) {
+    // Add debugging information
+    printf("Attempting to open file: %s\n", filename);
+    
     FILE *file = fopen(filename, "r");
     if (file == NULL) {
+        // More detailed error reporting
+        perror("fopen failed");
         printf("Error: Could not open %s file\n", filename);
+        printf("Current working directory can be checked with: pwd\n");
         return -1;  // Return error code
     }
+    else {
+        printf("File opened successfully: %s\n", filename);
+    } 
+    
+   
     
     char line[256];
     
