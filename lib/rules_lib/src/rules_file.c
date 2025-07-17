@@ -1,4 +1,4 @@
-// lib/rules_lib/src/roules_file.c
+// lib/rules_lib/src/rules_file.c
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,6 +6,16 @@
 
 #include "parser_file.h"
 #include "rules_file.h"
+
+// Simple function to check condition based on operator (only > and <)
+bool check_condition(float tank_value, const char* operator, float threshold) {
+    if (strcmp(operator, "<") == 0) {
+        return tank_value < threshold;
+    } else if (strcmp(operator, ">") == 0) {
+        return tank_value > threshold;
+    }
+    return false;
+}
 
 // Function to find tank by ID
 Tank* find_tank_by_id(ConfigData* config, int tank_id) {
@@ -37,6 +47,69 @@ Heather* find_heater_by_id(ConfigData* config, const char* heater_id) {
     return NULL;
 }
 
+// Process LEVEL conditions
+int process_level_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
+    Tank* tank = find_tank_by_id(config, tank_id);
+    if (!tank) return 0;
+    
+    if (check_condition(tank->volume, operator, threshold)) {
+        Attuator* actuator = find_actuator_by_id(config, device_id);
+        if (actuator) {
+            if (strcmp(action, "OPEN") == 0 || strcmp(action, "START") == 0) {
+                actuator->state = true;
+            } else if (strcmp(action, "CLOSE") == 0 || strcmp(action, "STOP") == 0) {
+                actuator->state = false;
+            }
+            printf("Rule applied: Tank %d level %.2f %s %.2f -> %s %s\n", 
+                   tank_id, tank->volume, operator, threshold, action, device_id);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Process CONC conditions
+int process_conc_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
+    Tank* tank = find_tank_by_id(config, tank_id);
+    if (!tank) return 0;
+    
+    if (check_condition(tank->conc, operator, threshold)) {
+        Attuator* actuator = find_actuator_by_id(config, device_id);
+        if (actuator) {
+            if (strcmp(action, "OPEN") == 0 || strcmp(action, "START") == 0) {
+                actuator->state = true;
+            } else if (strcmp(action, "CLOSE") == 0 || strcmp(action, "STOP") == 0) {
+                actuator->state = false;
+            }
+            printf("Rule applied: Tank %d concentration %.2f %s %.2f -> %s %s\n", 
+                   tank_id, tank->conc, operator, threshold, action, device_id);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Process TEMP conditions
+int process_temp_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
+    Tank* tank = find_tank_by_id(config, tank_id);
+    if (!tank) return 0;
+    
+    if (check_condition(tank->temp, operator, threshold)) {
+        Heather* heater = find_heater_by_id(config, device_id);
+        if (heater) {
+            if (strcmp(action, "TURN_ON") == 0) {
+                heater->state = true;
+            } else if (strcmp(action, "TURN_OFF") == 0) {
+                heater->state = false;
+            }
+            printf("Rule applied: Tank %d temperature %.2f %s %.2f -> %s %s\n", 
+                   tank_id, tank->temp, operator, threshold, action, device_id);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // Main function to read rules and apply conditions
 int apply_rules(ConfigData* config, const char* rules_file) {
     FILE* file = fopen(rules_file, "r");
@@ -52,53 +125,31 @@ int apply_rules(ConfigData* config, const char* rules_file) {
         // Remove newline character
         line[strcspn(line, "\n")] = 0;
         
+        // Skip empty lines and comments
+        if (strlen(line) == 0 || line[0] == '#') continue;
+        
         // Parse IF conditions
         if (strncmp(line, "IF ", 3) == 0) {
             int tank_id;
             float threshold;
-            char condition[20], action[20], device_id[20];
+            char condition_type[10], operator[5], action[20], device_id[20];
             
-            // Parse LEVEL condition
-            if (sscanf(line, "IF LEVEL(%d) < %f THEN OPEN %s", &tank_id, &threshold, device_id) == 3) {
-                Tank* tank = find_tank_by_id(config, tank_id);
-                Attuator* actuator = find_actuator_by_id(config, device_id);
+            // Parse rule format: IF CONDITION(tank_id) OPERATOR threshold THEN ACTION device_id
+            if (sscanf(line, "IF %[^(](%d) %s %f THEN %s %s", 
+                       condition_type, &tank_id, operator, &threshold, action, device_id) == 6) {
                 
-                if (tank && actuator) {
-                    if (tank->volume < threshold) {
-                        actuator->state = true;  // Open valve/start pump
-                        printf("Rule applied: Tank %d level %.2f < %.2f -> Opening %s\n", 
-                               tank_id, tank->volume, threshold, device_id);
-                        rules_applied++;
-                    }
+                // Process different condition types
+                if (strcmp(condition_type, "LEVEL") == 0) {
+                    rules_applied += process_level_condition(config, tank_id, operator, threshold, action, device_id);
+                } else if (strcmp(condition_type, "CONC") == 0) {
+                    rules_applied += process_conc_condition(config, tank_id, operator, threshold, action, device_id);
+                } else if (strcmp(condition_type, "TEMP") == 0) {
+                    rules_applied += process_temp_condition(config, tank_id, operator, threshold, action, device_id);
+                } else {
+                    printf("Warning: Unknown condition type '%s' in rule: %s\n", condition_type, line);
                 }
-            }
-            // Parse CONC condition
-            else if (sscanf(line, "IF CONC(%d) > %f THEN START %s", &tank_id, &threshold, device_id) == 3) {
-                Tank* tank = find_tank_by_id(config, tank_id);
-                Attuator* actuator = find_actuator_by_id(config, device_id);
-                
-                if (tank && actuator) {
-                    if (tank->conc > threshold) {
-                        actuator->state = true;  // Start pump
-                        printf("Rule applied: Tank %d concentration %.2f > %.2f -> Starting %s\n", 
-                               tank_id, tank->conc, threshold, device_id);
-                        rules_applied++;
-                    }
-                }
-            }
-            // Parse TEMP condition for heaters
-            else if (sscanf(line, "IF TEMP(%d) < %f THEN TURN_ON %s", &tank_id, &threshold, device_id) == 3) {
-                Tank* tank = find_tank_by_id(config, tank_id);
-                Heather* heater = find_heater_by_id(config, device_id);
-                
-                if (tank && heater) {
-                    if (tank->temp < threshold) {
-                        heater->state = true;  // Turn on heater
-                        printf("Rule applied: Tank %d temperature %.2f < %.2f -> Turning on %s\n", 
-                               tank_id, tank->temp, threshold, device_id);
-                        rules_applied++;
-                    }
-                }
+            } else {
+                printf("Warning: Could not parse rule: %s\n", line);
             }
         }
     }
