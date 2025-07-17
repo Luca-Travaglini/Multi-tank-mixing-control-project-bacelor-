@@ -50,7 +50,10 @@ Heather* find_heater_by_id(ConfigData* config, const char* heater_id) {
 // Process LEVEL conditions
 int process_level_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
     Tank* tank = find_tank_by_id(config, tank_id);
-    if (!tank) return 0;
+    if (!tank) {
+        printf("tank don't found\n");
+        return 0;
+    }
     
     if (check_condition(tank->volume, operator, threshold)) {
         Attuator* actuator = find_actuator_by_id(config, device_id);
@@ -71,7 +74,10 @@ int process_level_condition(ConfigData* config, int tank_id, const char* operato
 // Process CONC conditions
 int process_conc_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
     Tank* tank = find_tank_by_id(config, tank_id);
-    if (!tank) return 0;
+    if (!tank) {
+        printf("tank don't found\n");
+        return 0;
+    }
     
     if (check_condition(tank->conc, operator, threshold)) {
         Attuator* actuator = find_actuator_by_id(config, device_id);
@@ -92,7 +98,10 @@ int process_conc_condition(ConfigData* config, int tank_id, const char* operator
 // Process TEMP conditions
 int process_temp_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
     Tank* tank = find_tank_by_id(config, tank_id);
-    if (!tank) return 0;
+    if (!tank) {
+        printf("tank don't found\n");
+        return 0;
+    }
     
     if (check_condition(tank->temp, operator, threshold)) {
         Heather* heater = find_heater_by_id(config, device_id);
