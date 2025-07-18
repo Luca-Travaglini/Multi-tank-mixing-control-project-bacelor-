@@ -4,6 +4,18 @@
 
 #include "../include/parser_file.h"
 
+void initializing_boolean_variable( ConfigData *config) {
+
+    // Initialize all actuators and heaters to false state
+    for (int i = 0; i < config->actuator_count; i++) {
+        config->actuators[i].state = false;
+    }
+    for (int i = 0; i < config->heater_count; i++) {
+        config->heaters[i].state = false;
+    }
+}
+
+
 int read_csv_file_config(ConfigData* config, const char* filename) {
     // Add debugging information
     printf("Attempting to open file: %s\n", filename);
@@ -20,8 +32,6 @@ int read_csv_file_config(ConfigData* config, const char* filename) {
         printf("File opened successfully: %s\n", filename);
     } 
     
-   
-    
     char line[256];
     
     // Initialize counters
@@ -30,7 +40,11 @@ int read_csv_file_config(ConfigData* config, const char* filename) {
     config->heater_count = 0;
     config->evap_coeff = 0.0;
     config->delta_t = 0.0;
-    
+
+     // Initializing the structure's boolean variable false
+    initializing_boolean_variable(config);
+
+
     while (fgets(line, sizeof(line), file)) {
         // Remove newline character
         line[strcspn(line, "\n")] = 0;
