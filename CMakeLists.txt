@@ -15,6 +15,7 @@ endif()
 # Add the library subdirectories
 add_subdirectory( lib/parser_lib )
 add_subdirectory( lib/rules_lib )
+add_subdirectory( lib/simulator_lib )
 
 # Add the application subdirectory  
 add_subdirectory( app )
