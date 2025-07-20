@@ -42,6 +42,6 @@ typedef struct {
 void list_available_config_files(const char* directory);
 int read_csv_file_config(ConfigData* config, const char* filename);
 void print_config_data(ConfigData* config);
-void chose_configuration(char* filename);
+void chose_configuration(char* config_file_chosed, char* rules_file_chosed);
 
 #endif
