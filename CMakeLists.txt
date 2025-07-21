@@ -16,6 +16,7 @@ endif()
 add_subdirectory( lib/parser_lib )
 add_subdirectory( lib/rules_lib )
 add_subdirectory( lib/simulator_lib )
+add_subdirectory( lib/logging_lib )
 
 # Add the application subdirectory  
 add_subdirectory( app )
