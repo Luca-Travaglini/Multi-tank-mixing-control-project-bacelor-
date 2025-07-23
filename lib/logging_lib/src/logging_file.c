@@ -5,7 +5,7 @@
 
 
 void log_config_data_interval(ConfigData* config, int interval_seconds) {
-    FILE* log_file = fopen("/home/samuele/progetto_finale/assegnamento-finale-team-lss/app/output/log.txt", "w");
+    FILE* log_file = fopen("/home/samuele/progetto_finale/assegnamento-finale-team-lss/app/output/log.txt", "a");
     if (!log_file) {
         perror("Impossibile aprire il file di log");
         return;
