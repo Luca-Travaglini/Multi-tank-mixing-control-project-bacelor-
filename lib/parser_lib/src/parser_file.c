@@ -48,6 +48,9 @@ int read_csv_file_config(ConfigData* config, const char* filename) {
     while (fgets(line, sizeof(line), file)) {
         // Remove newline character
         line[strcspn(line, "\n")] = 0;
+
+        // Skip empty lines and comments
+        if (strlen(line) == 0 || line[0] == '#') continue;
         
         // Parse TANK lines
         if (strncmp(line, "TANK", 4) == 0) {

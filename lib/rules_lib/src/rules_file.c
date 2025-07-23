@@ -38,7 +38,7 @@ Attuator* find_actuator_by_id(ConfigData* config, const char* actuator_id) {
 }
 
 // Function to find heater by ID
-Heather* find_heater_by_id(ConfigData* config, const char* heater_id) {
+Heater* find_heater_by_id(ConfigData* config, const char* heater_id) {
     for (int i = 0; i < config->heater_count; i++) {
         if (strcmp(config->heaters[i].id, heater_id) == 0) {
             return &config->heaters[i];
@@ -55,6 +55,7 @@ int process_level_condition(ConfigData* config, int tank_id, const char* operato
         return 0;
     }
     
+    // LEVEL conditions don't use boolean states - only direct actuator control
     if (check_condition(tank->volume, operator, threshold)) {
         Attuator* actuator = find_actuator_by_id(config, device_id);
         if (actuator) {
@@ -77,6 +78,11 @@ int process_conc_condition(ConfigData* config, int tank_id, const char* operator
     if (!tank) {
         printf("tank don't found\n");
         return 0;
+    }
+    
+    // Check if this is a boolean state action
+    if (strncmp(device_id, "CONC_STATE", 10) == 0) {
+        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "CONC");
     }
     
     if (check_condition(tank->conc, operator, threshold)) {
@@ -103,8 +109,13 @@ int process_temp_condition(ConfigData* config, int tank_id, const char* operator
         return 0;
     }
     
+    // Check if this is a boolean state action
+    if (strncmp(device_id, "TEMP_STATE", 10) == 0) {
+        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "TEMP");
+    }
+    
     if (check_condition(tank->temp, operator, threshold)) {
-        Heather* heater = find_heater_by_id(config, device_id);
+        Heater* heater = find_heater_by_id(config, device_id);
         if (heater) {
             if (strcmp(action, "TURN_ON") == 0) {
                 heater->state = true;
