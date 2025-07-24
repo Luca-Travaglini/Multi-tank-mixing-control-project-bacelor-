@@ -11,8 +11,8 @@ void log_config_data_interval(ConfigData* config, int interval_seconds) {
         return;
     }
 
-    for(int t = 1; t <= interval_seconds; t++) {
-        fprintf(log_file, "Time %ds\n", t);
+    //for(int t = 1; t <= interval_seconds; t++) {
+        //fprintf(log_file, "Time %ds\n", t);
 
         for(int i = 0; i < config->tank_count; i++) {
             if(config->tanks[i].id > 0) {
@@ -38,7 +38,7 @@ void log_config_data_interval(ConfigData* config, int interval_seconds) {
 
         fprintf(log_file, "\n");
         sleep(1);
-    }
+    //}
 
     fclose(log_file);
 }
