@@ -55,6 +55,11 @@ int process_level_condition(ConfigData* config, int tank_id, const char* operato
         return 0;
     }
     
+    // Check if this is a boolean state action
+    if (strncmp(device_id, "VOLUME_STATE", 12) == 0) {
+        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "LEVEL");
+    }
+
     // LEVEL conditions don't use boolean states - only direct actuator control
     if (check_condition(tank->volume, operator, threshold)) {
         Attuator* actuator = find_actuator_by_id(config, device_id);

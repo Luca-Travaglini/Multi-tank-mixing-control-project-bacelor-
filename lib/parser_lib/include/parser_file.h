@@ -38,6 +38,7 @@ typedef struct {
     float delta_t;
     
     // Boolean states for rules 3 processing
+    bool volume_state;
     bool temp_state;
     bool conc_state1;
     bool conc_state2;
