@@ -41,7 +41,9 @@ float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float
     for (int i = 0; i < 2; i++){
         total_flow += flow_in[i] * conc_in[i];
     }
-    float new_concentration = (((C0 * V0) + (total_flow * config->delta_t)) / config->tanks[tank_id].volume);
+    Tank* tank = find_tank_by_id(config, tank_id);
+    float numerator = (C0 * V0) + (total_flow * config->delta_t);
+    float new_concentration = ( numerator / (tank->volume));
     return new_concentration;
 }
 
@@ -59,7 +61,8 @@ float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float
             Q_heat = heater->power / heater->watt_per_degree;
         }
     }
-    float new_temp = (T0 * V0 + total_temp * config->delta_t + Q_heat * config->delta_t) / config->tanks[tank_id].volume;
+    Tank* tank = find_tank_by_id(config, tank_id);
+    float new_temp = (T0 * V0 + total_temp * config->delta_t + Q_heat * config->delta_t) / tank->volume;
     return new_temp;
 }
 

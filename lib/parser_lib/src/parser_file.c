@@ -41,9 +41,6 @@ int read_csv_file_config(ConfigData* config, const char* filename) {
     config->evap_coeff = 0.0;
     config->delta_t = 0.0;
 
-     // Initializing the structure's boolean variable false
-    initializing_boolean_variable(config);
-
 
     while (fgets(line, sizeof(line), file)) {
         // Remove newline character
@@ -111,6 +108,9 @@ int read_csv_file_config(ConfigData* config, const char* filename) {
     
     fclose(file);
     
+    // Initializing the structure's boolean variable false
+    initializing_boolean_variable(config);
+
     // Print summary of parsed data
     printf("Parsed %d tanks, %d actuators, %d heaters\n", 
            config->tank_count, config->actuator_count, config->heater_count);
