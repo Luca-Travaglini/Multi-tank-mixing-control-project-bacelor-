@@ -11,7 +11,8 @@ add_library( simulator_lib STATIC
 target_include_directories( simulator_lib 
     PUBLIC 
         include
-        ../parser_lib/include
+        ../parser_lib/include 
+        ../rules_lib/include 
 )
 
 # Link with parser_lib since we depend on it

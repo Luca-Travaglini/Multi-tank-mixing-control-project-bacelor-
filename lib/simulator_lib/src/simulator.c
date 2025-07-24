@@ -1,12 +1,14 @@
 #include <stdio.h>
 #include "parser_file.h"
 #include "simulator.h"
+#include "rules_file.h"
+
 
 void get_input_data (ConfigData* config, int j, int tank_id, float* flow_in, float* temp_in, float* conc_in){
    
     if (config->actuators[j].state && config->actuators[j].to == tank_id){
-        // Assuming we want to update the tank with the new input data
-        Tank* tank = &config->tanks[tank_id];
+
+        Tank* tank = find_tank_by_id(config, config->actuators[j].from);
         *temp_in = tank->temp;
         *conc_in = tank->conc;
         *flow_in = config->actuators[j].max_flow;
@@ -39,7 +41,7 @@ float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float
     for (int i = 0; i < 2; i++){
         total_flow += flow_in[i] * conc_in[i];
     }
-    float new_concentration = (C0 * V0 + total_flow * config->delta_t) / config->tanks[tank_id].volume;
+    float new_concentration = (((C0 * V0) + (total_flow * config->delta_t)) / config->tanks[tank_id].volume);
     return new_concentration;
 }
 
@@ -52,7 +54,7 @@ float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float
     // Add heat input from heaters
     float Q_heat = 0.0f;
     for (int j = 0; j < config->heater_count; j++) {
-        Heather* heater = &config->heaters[j];
+        Heater* heater = &config->heaters[j];
         if (heater->tank_id == tank_id && heater->state) {
             Q_heat = heater->power / heater->watt_per_degree;
         }
@@ -74,16 +76,16 @@ void apply_physics(ConfigData* config) {
             
             //Limitiamo a 2 gli ingressi del tank
             for(int j = 0; j < 2; j++){
-                get_input_data (&config, j, tank->id, &flow_in[j], &temp_in[j], &conc_in[j]);
+                get_input_data (config, j, tank->id, &flow_in[j], &temp_in[j], &conc_in[j]);
             }
 
             float flow_out = get_flow_out(config, tank->id);
             
-            config->tanks[i].volume = update_volume (&config, V0, &flow_in[0], flow_out);
+            config->tanks[i].volume = update_volume (config, V0, &flow_in[0], flow_out);
             
-            config->tanks[i].conc = update_conc (&config, V0, C0, &flow_in[0], &conc_in[0], tank->id);
+            config->tanks[i].conc = update_conc (config, V0, C0, &flow_in[0], &conc_in[0], tank->id);
 
-            config->tanks[i].temp = update_temp (&config, V0, T0, &flow_in[0], &temp_in[0], tank->id);
+            config->tanks[i].temp = update_temp (config, V0, T0, &flow_in[0], &temp_in[0], tank->id);
         }
     }
 }

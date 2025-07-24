@@ -1,5 +1,5 @@
 #Main tank of Temperature Controlled System
-TANK,ID=1,CAPACITY=1000,VOLUME=200,CONC=0.45,TEMP=17.5
+TANK,ID=1,CAPACITY=1000,VOLUME=40,CONC=0.45,TEMP=17.5
 #Unlimited source tank -1
 TANK,ID=-1,CAPACITY=500,VOLUME=300,CONC=0.2,TEMP=15
 #Unlimited source tank -2
