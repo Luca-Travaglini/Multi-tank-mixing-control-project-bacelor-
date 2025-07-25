@@ -1,18 +1,17 @@
 #include <stdio.h>
 #include <unistd.h>
-#include "parser_file.h"
-#include "logging_file.h"
-
+#include "../include/parser_file.h"
+#include "../include/logging_file.h"
 
 void log_config_data_interval(ConfigData* config, int interval_seconds) {
-    FILE* log_file = fopen("/home/samuele/progetto_finale/assegnamento-finale-team-lss/app/output/log.txt", "a");
+    FILE* log_file = fopen("../../../app/output/log.txt", "a");
     if (!log_file) {
         perror("Impossibile aprire il file di log");
         return;
     }
 
-    //for(int t = 1; t <= interval_seconds; t++) {
-        //fprintf(log_file, "Time %ds\n", t);
+    for(int t = 1; t <= interval_seconds; t++) {
+        fprintf(log_file, "Time %ds\n", t);
 
         for(int i = 0; i < config->tank_count; i++) {
             if(config->tanks[i].id > 0) {
@@ -38,7 +37,7 @@ void log_config_data_interval(ConfigData* config, int interval_seconds) {
 
         fprintf(log_file, "\n");
         sleep(1);
-    //}
+    }
 
     fclose(log_file);
 }
