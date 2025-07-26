@@ -1,61 +1,95 @@
 #include <stdio.h>
 #include "parser_file.h"
 #include "simulator.h"
+#include "rules_file.h"
 
-static float get_flow_to_tank(ConfigData* config, int tank_id) {
-    float flow = 0.0f;
-    for (int i = 0; i < config->actuator_count; i++) {
-        if (config->actuators[i].to == tank_id && config->actuators[i].state) {
-            flow = config->actuators[i].max_flow;
+
+void get_input_data (ConfigData* config, int j, int tank_id, float* flow_in, float* temp_in, float* conc_in){
+   
+    if (config->actuators[j].state && config->actuators[j].to == tank_id){
+
+        Tank* tank = find_tank_by_id(config, config->actuators[j].from);
+        *temp_in = tank->temp;
+        *conc_in = tank->conc;
+        *flow_in = config->actuators[j].max_flow;
         }
-    }
-    return flow;
+   
 }
 
-static float get_flow_from_tank(ConfigData* config, int tank_id) {
-    float flow = 0.0f;
-    for (int i = 0; i < config->actuator_count; i++) {
-        if (config->actuators[i].from == tank_id && config->actuators[i].state) {
-            flow = config->actuators[i].max_flow;
+float get_flow_out(ConfigData* config, int tank_id){
+    float flow_out = 0.0f;
+    for(int i = 0; i < config->actuator_count; i++){
+        if(config->actuators[i].state && config->actuators[i].from == tank_id){
+            // Get the flow out from the actuator
+            flow_out = config->actuators[i].max_flow;
         }
     }
-    return flow;
+    return flow_out;
 }
 
-void apply_physics(ConfigData* config){
-    for(int i=0; i < config->tank_count; i++) {
-        Tank* tank = &config->tanks[i];
-        float flow_in = get_flow_to_tank(config, i);
-        float flow_out = get_flow_from_tank(config, i);
-        float V0=tank->volume; // Initial volume
+float update_volume (ConfigData* config, float V0, float* flow_in, float flow_out) {
+    float total_flow_in = 0.0f;
+    for (int i = 0; i < 2; i++){
+        total_flow_in += flow_in[i];
+    }
+    float new_volume = V0 + (total_flow_in - flow_out) * config->delta_t - (config->evap_coeff * V0);
+    return new_volume;
+}
 
-        // Update tank volume based on flow rates
-        tank->volume += (flow_in - flow_out) * config->delta_t - config->evap_coeff * V0;
+float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float* conc_in, int tank_id){
+    float total_flow = 0.0f;
+    for (int i = 0; i < 2; i++){
+        total_flow += flow_in[i] * conc_in[i];
+    }
+    Tank* tank = find_tank_by_id(config, tank_id);
+    float numerator = (C0 * V0) + (total_flow * config->delta_t);
+    float new_concentration = ( numerator / (tank->volume));
+    return new_concentration;
+}
 
-        // Ensure volume does not exceed capacity
-        if (tank->volume > tank->capacity) {
-            tank->volume = tank->capacity;
-        } else if (tank->volume < 0) {
-            tank->volume = 0;
+float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float* temp_in, int tank_id){
+    float total_temp = 0.0f;
+    for (int i = 0; i < 2; i++){
+        total_temp += flow_in[i] * temp_in[i];
+    }
+    
+    // Add heat input from heaters
+    float Q_heat = 0.0f;
+    for (int j = 0; j < config->heater_count; j++) {
+        Heater* heater = &config->heaters[j];
+        if (heater->tank_id == tank_id && heater->state) {
+            Q_heat = heater->power / heater->watt_per_degree;
         }
+    }
+    Tank* tank = find_tank_by_id(config, tank_id);
+    float new_temp = (T0 * V0 + total_temp * config->delta_t + Q_heat * config->delta_t) / tank->volume;
+    return new_temp;
+}
 
-        // Update concentration based on flow rates
-        float C_in;
-        C_in = tank[i-1].conc;
-        tank->conc = ((tank->conc * V0) + (C_in * config->delta_t))/tank->volume; // Current concentration in the tank
-
-        // Update temperature based on heaters
-        for (int j = 0; j < config->heater_count; j++) {
-            Heather* heater = &config->heaters[j];
-            if( heater->tank_id == i && heater->state) {
-                float heat = heater->power / heater->watt_per_degree;
-                tank->temp = ((tank->temp * V0) + (flow_in * tank[i-1].temp * config->delta_t) + (heat * config->delta_t))/tank->volume; // Simplified heat transfer
+void apply_physics(ConfigData* config) {
+    for (int i = 0; i < config->tank_count; i++) {
+        if(config->tanks[i].id > 0){
+            Tank* tank = &config->tanks[i];
+            float C0 = tank->conc;
+            float V0 = tank->volume;
+            float T0 = tank->temp;
+            float flow_in[MAX_TANKS_IN] = {0.0f};
+            float temp_in[MAX_TANKS_IN] = {0.0f};
+            float conc_in[MAX_TANKS_IN] = {0.0f};
+            
+            //Limitiamo a 2 gli ingressi del tank
+            for(int j = 0; j < 2; j++){
+                get_input_data (config, j, tank->id, &flow_in[j], &temp_in[j], &conc_in[j]);
             }
+
+            float flow_out = get_flow_out(config, tank->id);
+            
+            config->tanks[i].volume = update_volume (config, V0, &flow_in[0], flow_out);
+            
+            config->tanks[i].conc = update_conc (config, V0, C0, &flow_in[0], &conc_in[0], tank->id);
+
+            config->tanks[i].temp = update_temp (config, V0, T0, &flow_in[0], &temp_in[0], tank->id);
         }
     }
 }
-
-
-
-
 

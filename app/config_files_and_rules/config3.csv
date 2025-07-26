@@ -1,0 +1,16 @@
+#Main tank of Temperature Controlled System
+TANK,ID=1,CAPACITY=1000,VOLUME=40,CONC=0.45,TEMP=17.5
+#Unlimited source tank -1
+TANK,ID=-1,CAPACITY=500,VOLUME=300,CONC=0.2,TEMP=15
+#Unlimited source tank -2
+TANK,ID=-2,CAPACITY=500,VOLUME=300,CONC=0.7,TEMP=20
+#Resource tank for hot and mixed liquid
+TANK,ID=3,CAPACITY=500,VOLUME=0,CONC=0,TEMP=20
+#Valves from sources to main tank
+VALVE,ID=V11,FROM=-1,TO=1,MAX_FLOW=5
+VALVE,ID=V21,FROM=-2,TO=1,MAX_FLOW=5
+#Pump from main tank to resource tank
+PUMP,ID=P13,FROM=1,TO=3,MAX_FLOW=10
+HEATER,ID=H1,TANK=1,POWER=200,WATT_PER_DEGREE=10
+EVAP_COEFF=0.001
+DELTA_T=1.0
