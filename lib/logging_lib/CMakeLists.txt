@@ -14,7 +14,9 @@ target_include_directories(logging_lib
         ../parser_lib/include
 )
 
-# Link con parser_lib perché logging_lib la utilizza
-target_include_directories(logging_lib PUBLIC ../lib/parser_lib/include)
+target_link_libraries(logging_lib
+    PUBLIC
+        parser_lib
+)
 
 add_library(logging::logging_lib ALIAS logging_lib)

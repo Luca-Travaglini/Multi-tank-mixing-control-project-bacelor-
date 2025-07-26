@@ -3,16 +3,14 @@
 #include "../include/parser_file.h"
 #include "../include/logging_file.h"
 
-void log_config_data_interval(ConfigData* config, int interval_seconds) {
-    FILE* log_file = fopen("../../../app/output/log.txt", "a");
+void log_config_data_interval(ConfigData* config) {
+    FILE* log_file = fopen("../../app/output/log.txt", "a");
     if (!log_file) {
         perror("Impossibile aprire il file di log");
         return;
     }
 
-    for(int t = 1; t <= interval_seconds; t++) {
-        fprintf(log_file, "Time %ds\n", t);
-
+    
         for(int i = 0; i < config->tank_count; i++) {
             if(config->tanks[i].id > 0) {
                 fprintf(log_file, " TANK %d: V=%.1f L, C=%.2f, T=%.1f °C\n",
@@ -37,7 +35,7 @@ void log_config_data_interval(ConfigData* config, int interval_seconds) {
 
         fprintf(log_file, "\n");
         sleep(1);
-    }
-
+    
     fclose(log_file);
+
 }
