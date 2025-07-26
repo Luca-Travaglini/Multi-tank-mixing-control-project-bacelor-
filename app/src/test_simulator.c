@@ -5,6 +5,13 @@
 #include "../../lib/logging_lib/include/logging_file.h"
 
 int main(){
+    
+    // Clear the log file at program start
+    FILE *log_file = fopen("../../app/output/log.txt", "w");
+    if (log_file != NULL) {
+        fclose(log_file);
+    }
+    
     char filename[256];
     char rules_file_chosed[256];
     int intervallo;
@@ -22,9 +29,8 @@ int main(){
         log_config_data_interval(&config);
     }
 
-
     return 0;
 }
-        
-    
+
+
 
