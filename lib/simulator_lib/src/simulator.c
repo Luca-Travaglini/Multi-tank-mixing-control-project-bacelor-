@@ -41,7 +41,13 @@ float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float
     for (int i = 0; i < 2; i++){
         total_flow += flow_in[i] * conc_in[i];
     }
+
     Tank* tank = find_tank_by_id(config, tank_id);
+
+    if(config->actuators[0].state == false && config->actuators[1].state == false && config->actuators[2].state){
+        return tank->conc; // No flow in but only flow out, concentration remains the same
+    }
+   
     float numerator = (C0 * V0) + (total_flow * config->delta_t);
     float new_concentration = ( numerator / (tank->volume));
     return new_concentration;
@@ -62,6 +68,11 @@ float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float
         }
     }
     Tank* tank = find_tank_by_id(config, tank_id);
+
+    if(config->actuators[2].state){
+        return tank->temp; // No flow in, temperature remains the same
+    }
+
     float new_temp = (T0 * V0 + total_temp * config->delta_t + Q_heat * config->delta_t) / tank->volume;
     return new_temp;
 }

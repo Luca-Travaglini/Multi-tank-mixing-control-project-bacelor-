@@ -48,29 +48,29 @@ Heater* find_heater_by_id(ConfigData* config, const char* heater_id) {
 }
 
 // Process LEVEL conditions
-int process_level_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
-    Tank* tank = find_tank_by_id(config, tank_id);
+int process_level_condition(ConfigData* config, DataRules* rules) {
+    Tank* tank = find_tank_by_id(config, rules->tank_id);
     if (!tank) {
         printf("tank don't found\n");
         return 0;
     }
     
     // Check if this is a boolean state action
-    if (strncmp(device_id, "VOLUME_STATE", 12) == 0) {
-        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "LEVEL");
+    if (strncmp(rules->device_id, "VOLUME_STATE", 12) == 0 ) {
+        return process_bool_state_action(config, rules);
     }
 
     // LEVEL conditions don't use boolean states - only direct actuator control
-    if (check_condition(tank->volume, operator, threshold)) {
-        Attuator* actuator = find_actuator_by_id(config, device_id);
+    if (check_condition(tank->volume, rules->operator, rules->threshold)) {
+        Attuator* actuator = find_actuator_by_id(config, rules->device_id);
         if (actuator) {
-            if (strcmp(action, "OPEN") == 0 || strcmp(action, "START") == 0) {
+            if (strcmp(rules->action, "OPEN") == 0 || strcmp(rules->action, "START") == 0) {
                 actuator->state = true;
-            } else if (strcmp(action, "CLOSE") == 0 || strcmp(action, "STOP") == 0) {
+            } else if (strcmp(rules->action, "CLOSE") == 0 || strcmp(rules->action, "STOP") == 0) {
                 actuator->state = false;
             }
             printf("Rule applied: Tank %d level %.2f %s %.2f -> %s %s\n", 
-                   tank_id, tank->volume, operator, threshold, action, device_id);
+                   rules->tank_id, tank->volume, rules->operator, rules->threshold, rules->action, rules->device_id);
             return 1;
         }
     }
@@ -78,28 +78,28 @@ int process_level_condition(ConfigData* config, int tank_id, const char* operato
 }
 
 // Process CONC conditions
-int process_conc_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
-    Tank* tank = find_tank_by_id(config, tank_id);
+int process_conc_condition(ConfigData* config, DataRules* rules) {
+    Tank* tank = find_tank_by_id(config, rules->tank_id);
     if (!tank) {
         printf("tank don't found\n");
         return 0;
     }
     
     // Check if this is a boolean state action
-    if (strncmp(device_id, "CONC_STATE", 10) == 0) {
-        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "CONC");
+    if (strncmp(rules->device_id, "CONC_STATE", 10) == 0) {
+        return process_bool_state_action(config, rules);
     }
-    
-    if (check_condition(tank->conc, operator, threshold)) {
-        Attuator* actuator = find_actuator_by_id(config, device_id);
+
+    if (check_condition(tank->conc, rules->operator, rules->threshold) && config->actuators[2].state == false) {
+        Attuator* actuator = find_actuator_by_id(config, rules->device_id);
         if (actuator) {
-            if (strcmp(action, "OPEN") == 0 || strcmp(action, "START") == 0) {
+            if (strcmp(rules->action, "OPEN") == 0 || strcmp(rules->action, "START") == 0) {
                 actuator->state = true;
-            } else if (strcmp(action, "CLOSE") == 0 || strcmp(action, "STOP") == 0) {
+            } else if (strcmp(rules->action, "CLOSE") == 0 || strcmp(rules->action, "STOP") == 0) {
                 actuator->state = false;
             }
             printf("Rule applied: Tank %d concentration %.2f %s %.2f -> %s %s\n", 
-                   tank_id, tank->conc, operator, threshold, action, device_id);
+                   rules->tank_id, tank->conc, rules->operator, rules->threshold, rules->action, rules->device_id);
             return 1;
         }
     }
@@ -107,28 +107,28 @@ int process_conc_condition(ConfigData* config, int tank_id, const char* operator
 }
 
 // Process TEMP conditions
-int process_temp_condition(ConfigData* config, int tank_id, const char* operator, float threshold, const char* action, const char* device_id) {
-    Tank* tank = find_tank_by_id(config, tank_id);
+int process_temp_condition(ConfigData* config, DataRules* rules) {
+    Tank* tank = find_tank_by_id(config, rules->tank_id);
     if (!tank) {
         printf("tank don't found\n");
         return 0;
     }
     
     // Check if this is a boolean state action
-    if (strncmp(device_id, "TEMP_STATE", 10) == 0) {
-        return process_bool_state_action(config, tank_id, operator, threshold, device_id, "TEMP");
+    if (strncmp(rules->device_id, "TEMP_STATE", 10) == 0) {
+        return process_bool_state_action(config, rules);
     }
     
-    if (check_condition(tank->temp, operator, threshold)) {
-        Heater* heater = find_heater_by_id(config, device_id);
+    if (check_condition(tank->temp, rules->operator, rules->threshold)) {
+        Heater* heater = find_heater_by_id(config, rules->device_id);
         if (heater) {
-            if (strcmp(action, "TURN_ON") == 0) {
+            if (strcmp(rules->action, "TURN_ON") == 0) {
                 heater->state = true;
-            } else if (strcmp(action, "TURN_OFF") == 0) {
+            } else if (strcmp(rules->action, "TURN_OFF") == 0) {
                 heater->state = false;
             }
             printf("Rule applied: Tank %d temperature %.2f %s %.2f -> %s %s\n", 
-                   tank_id, tank->temp, operator, threshold, action, device_id);
+                   rules->tank_id, tank->temp, rules->operator, rules->threshold, rules->action, rules->device_id);
             return 1;
         }
     }
@@ -155,24 +155,32 @@ int apply_rules(ConfigData* config, const char* rules_file) {
         
         // Parse IF conditions
         if (strncmp(line, "IF ", 3) == 0) {
-            int tank_id;
-            float threshold;
+            DataRules rule;
             char condition_type[10], operator[5], action[20], device_id[20];
             
             // Parse rule format: IF CONDITION(tank_id) OPERATOR threshold THEN ACTION device_id
             if (sscanf(line, "IF %[^(](%d) %s %f THEN %s %s", 
-                       condition_type, &tank_id, operator, &threshold, action, device_id) == 6) {
+                       condition_type, &rule.tank_id, operator, &rule.threshold, action, device_id) == 6) {
+                
+                // Copy parsed strings to the struct
+                rule.operator = strdup(operator);
+                strcpy((char*)rule.action, action);
+                strcpy((char*)rule.device_id, device_id);
+                strcpy((char*)rule.condition_type, condition_type);
                 
                 // Process different condition types
                 if (strcmp(condition_type, "LEVEL") == 0) {
-                    rules_applied += process_level_condition(config, tank_id, operator, threshold, action, device_id);
+                    rules_applied += process_level_condition(config, &rule);
                 } else if (strcmp(condition_type, "CONC") == 0) {
-                    rules_applied += process_conc_condition(config, tank_id, operator, threshold, action, device_id);
+                    rules_applied += process_conc_condition(config, &rule);
                 } else if (strcmp(condition_type, "TEMP") == 0) {
-                    rules_applied += process_temp_condition(config, tank_id, operator, threshold, action, device_id);
+                    rules_applied += process_temp_condition(config, &rule);
                 } else {
                     printf("Warning: Unknown condition type '%s' in rule: %s\n", condition_type, line);
                 }
+                
+                // Free the dynamically allocated operator string
+                free((void*)rule.operator);
             } else {
                 printf("Warning: Could not parse rule: %s\n", line);
             }

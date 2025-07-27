@@ -26,45 +26,53 @@ void update_bool_states_and_pump(ConfigData* config) {
 }
 
 // Function to process boolean state actions
-int process_bool_state_action(ConfigData* config, int tank_id, const char* operator, float threshold, const char* device_id, const char* condition_type) {
-    Tank* tank = find_tank_by_id(config, tank_id);
+int process_bool_state_action(ConfigData* config, DataRules* rules) {
+    Tank* tank = find_tank_by_id(config, rules->tank_id);
     if (!tank) {
         printf("Tank not found\n");
         return 0;
     }
     
     float tank_value;
-    if (strcmp(condition_type, "TEMP") == 0) {
+    if (strcmp(rules->condition_type, "TEMP") == 0) {
         tank_value = tank->temp;
-    } else if (strcmp(condition_type, "CONC") == 0) {
+    } else if (strcmp(rules->condition_type, "CONC") == 0) {
         tank_value = tank->conc;
-    } else if (strcmp(condition_type, "LEVEL") == 0) {
+    } else if (strcmp(rules->condition_type, "LEVEL") == 0) {
         tank_value = tank->volume;
     } else {
         return 0;
     }
     
-    bool condition_met = check_condition(tank_value, operator, threshold);
+    bool condition_met = check_condition(tank_value, rules->operator, rules->threshold);
     
     // Update the appropriate boolean state in config
-    if (strcmp(device_id, "TEMP_STATE") == 0) {
+    if (strcmp(rules->device_id, "TEMP_STATE") == 0) {
         config->temp_state = condition_met;
         printf("TEMP_STATE updated to %s (Tank %d %s %.2f %s %.2f)\n", 
-               config->temp_state ? "true" : "false", tank_id, condition_type, tank_value, operator, threshold);
-    } else if (strcmp(device_id, "CONC_STATE1") == 0) {
+               config->temp_state ? "true" : "false", rules->tank_id, rules->condition_type, tank_value, rules->operator, rules->threshold);
+
+    } else if (strcmp(rules->device_id, "CONC_STATE1") == 0) {
         config->conc_state1 = condition_met;
         printf("CONC_STATE1 updated to %s (Tank %d %s %.2f %s %.2f)\n", 
-               config->conc_state1 ? "true" : "false", tank_id, condition_type, tank_value, operator, threshold);
-    } else if (strcmp(device_id, "CONC_STATE2") == 0) {
+               config->conc_state1 ? "true" : "false", rules->tank_id, rules->condition_type, tank_value, rules->operator, rules->threshold);
+
+    } else if (strcmp(rules->device_id, "CONC_STATE2") == 0) {
         config->conc_state2 = condition_met;
         printf("CONC_STATE2 updated to %s (Tank %d %s %.2f %s %.2f)\n", 
-               config->conc_state2 ? "true" : "false", tank_id, condition_type, tank_value, operator, threshold);
-    } else if (strcmp(device_id, "VOLUME_STATE") == 0) {
-        config->volume_state = condition_met; 
+               config->conc_state2 ? "true" : "false", rules->tank_id, rules->condition_type, tank_value, rules->operator, rules->threshold);
+
+    } else if (strcmp(rules->device_id, "VOLUME_STATE") == 0) {
+        if(condition_met){
+            if(strcmp(rules->action, "START") == 0) config->volume_state = true;
+            else if(strcmp(rules->action, "STOP") == 0) config->volume_state = false;
+        }
+        
         printf("VOLUME_STATE updated to %s (Tank %d %s %.2f %s %.2f)\n", 
-               config->volume_state ? "true" : "false", tank_id, condition_type, tank_value, operator, threshold);
+               config->volume_state ? "true" : "false", rules->tank_id, rules->condition_type, tank_value, rules->operator, rules->threshold);
+               
     } else {
-        printf("Unknown device ID: %s\n", device_id);
+        printf("Unknown device ID: %s\n", rules->device_id);
         return 0;
     }
     

@@ -10,6 +10,9 @@ int main(){
     FILE *log_file = fopen("../../app/output/log.txt", "w");
     if (log_file != NULL) {
         fclose(log_file);
+    }else {
+        perror("Failed to open the log file");
+        return 1;
     }
     
     char filename[256];
@@ -23,7 +26,8 @@ int main(){
     scanf("%d", &intervallo);
 
     for(int i=0;i<intervallo;i++){
-        
+        printf("\n");
+        printf("Simulazione al secondo %d\n", i+1);
         apply_rules(&config, rules_file_chosed);
         apply_physics(&config);
         log_config_data_interval(&config);
