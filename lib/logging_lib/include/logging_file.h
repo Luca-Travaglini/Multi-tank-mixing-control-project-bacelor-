@@ -4,7 +4,7 @@
 
 
 // Dichiarazione della funzione log_config_data_interval
-void log_config_data_interval(ConfigData* config);
+void log_config_data_interval(ConfigData* config, int intervallo);
 
 
 #endif // LOGGING_FILE_H
