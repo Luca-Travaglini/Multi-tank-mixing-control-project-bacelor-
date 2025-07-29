@@ -1,6 +1,8 @@
 # Main tank level maintenance rules
 IF LEVEL(1) > 900 THEN START P10
 IF LEVEL(1) < 800 THEN STOP P10
+IF LEVEL(1) > 900 THEN CLOSE V11
+IF LEVEL(1) > 900 THEN CLOSE V21
 
 #Concentration control rules
 IF CONC(1) > 0.5 THEN OPEN V11
