@@ -30,7 +30,7 @@ int main(){
         printf("Simulazione al secondo %d\n", i+1);
         apply_rules(&config, rules_file_chosed);
         apply_physics(&config);
-        log_config_data_interval(&config);
+        log_config_data_interval(&config, i+1);
     }
 
     return 0;
