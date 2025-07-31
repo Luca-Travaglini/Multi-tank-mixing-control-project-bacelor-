@@ -4,6 +4,6 @@
 #include "parser_file.h"
 
 // Function to apply physics to the system
-void apply_physics(ConfigData* config);
+int apply_physics(ConfigData* config);
 
 #endif
