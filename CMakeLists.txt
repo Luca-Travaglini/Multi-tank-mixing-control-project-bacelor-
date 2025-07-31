@@ -20,3 +20,6 @@ add_subdirectory( lib/logging_lib )
 
 # Add the application subdirectory  
 add_subdirectory( app )
+
+# Add the test subdirectory
+add_subdirectory( test )
