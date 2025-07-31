@@ -26,11 +26,16 @@ int main(){
     scanf("%d", &intervallo);
 
     for(int i=0;i<intervallo;i++){
+
         printf("\n");
         printf("Simulazione al secondo %d\n", i+1);
         apply_rules(&config, rules_file_chosed);
         apply_physics(&config);
         log_config_data_interval(&config, i+1);
+        
+        if (apply_physics(&config) == 1) {
+            break;  // Stop simulation if termination condition is met
+        }
     }
 
     return 0;

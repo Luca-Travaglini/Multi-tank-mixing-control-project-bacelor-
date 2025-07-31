@@ -85,7 +85,7 @@ float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float
     return new_temp;
 }
 
-void apply_physics(ConfigData* config) {
+int apply_physics(ConfigData* config) {
     for (int i = 0; i < config->tank_count; i++) {
         if(config->tanks[i].id > 0){
             Tank* tank = &config->tanks[i];
@@ -108,7 +108,14 @@ void apply_physics(ConfigData* config) {
             config->tanks[i].conc = update_conc (config, V0, C0, &flow_in[0], &conc_in[0], tank->id);
 
             config->tanks[i].temp = update_temp (config, V0, T0, &flow_in[0], &temp_in[0], tank->id);
+
+            // Controlla se il tank 3 ha raggiunto 500L
+            if (tank->id == 3 && config->tanks[i].volume >= 500.0f) {
+                printf("Tank 3 has reached %.1f L - Simulation terminated\n", config->tanks[i].volume);
+                return 1;  // Segnala terminazione
+            }
         }
     }
+    return 0;  // Simulazione completata senza terminazione
 }
 
