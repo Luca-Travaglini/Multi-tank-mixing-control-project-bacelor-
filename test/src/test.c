@@ -47,6 +47,8 @@ void test_config1_parsing(void) {
     // Test global parameters
     TEST_ASSERT_EQUAL_FLOAT(0.001f, config1.evap_coeff);
     TEST_ASSERT_EQUAL_FLOAT(1.0f, config1.delta_t);
+    TEST_ASSERT_EQUAL_INT(5000, config1.heaters[0].power);
+    TEST_ASSERT_EQUAL_INT(10, config1.heaters[0].watt_per_degree);
 }
 
 void test_config2_parsing(void) {
@@ -63,6 +65,12 @@ void test_config2_parsing(void) {
     TEST_ASSERT_EQUAL_FLOAT(200.0f, config2.tanks[0].volume);
     TEST_ASSERT_EQUAL_FLOAT(0.7f, config2.tanks[0].conc);
     TEST_ASSERT_EQUAL_FLOAT(28.0f, config2.tanks[0].temp);
+
+    // Test global parameters
+    TEST_ASSERT_EQUAL_FLOAT(0.001f, config2.evap_coeff);
+    TEST_ASSERT_EQUAL_FLOAT(1.0f, config2.delta_t);
+    TEST_ASSERT_EQUAL_INT(5000, config2.heaters[0].power);
+    TEST_ASSERT_EQUAL_INT(10, config2.heaters[0].watt_per_degree);
 }
 
 void test_config3_parsing(void) {
@@ -78,6 +86,12 @@ void test_config3_parsing(void) {
     TEST_ASSERT_EQUAL_FLOAT(40.0f, config3.tanks[0].volume);
     TEST_ASSERT_EQUAL_FLOAT(0.45f, config3.tanks[0].conc);
     TEST_ASSERT_EQUAL_FLOAT(17.5f, config3.tanks[0].temp);
+
+    // Test global parameters
+    TEST_ASSERT_EQUAL_FLOAT(0.001f, config3.evap_coeff);
+    TEST_ASSERT_EQUAL_FLOAT(1.0f, config3.delta_t);
+    TEST_ASSERT_EQUAL_INT(5000, config3.heaters[0].power);
+    TEST_ASSERT_EQUAL_INT(10, config3.heaters[0].watt_per_degree);
 }
 
 // ==================== RULES LIBRARY TESTS ====================
@@ -153,6 +167,11 @@ void test_config3_boolean_states(void) {
     config3.tanks[0].volume = 600.0f;  // > 500 -> VOLUME_STATE true 
     
     apply_rules(&config3, rules3_path);
+
+    // Check that pump P13 is started
+    Attuator* pump = find_actuator_by_id(&config3, "P13");
+    TEST_ASSERT_NOT_NULL(pump);
+    TEST_ASSERT_TRUE(pump->state);
     
     // Check boolean states are updated
     TEST_ASSERT_TRUE(config3.temp_state);
@@ -195,12 +214,13 @@ void test_simulator_concentration_mixing(void) {
     apply_physics(&config1);
     
     // Concentration should change due to mixing
-    TEST_ASSERT_NOT_EQUAL(0.1f, config1.tanks[0].conc);
+    TEST_ASSERT(0.1f < config1.tanks[0].conc);
 }
 
 void test_simulator_temperature_heating(void) {
     read_csv_file_config(&config2, config2_path);
     
+    config2.tanks[0].temp = 20.0f; // Initial temperature
     float initial_temp = config2.tanks[0].temp;
     
     // Turn on heater
@@ -259,6 +279,26 @@ void test_complete_scenario_config3(void) {
     TEST_ASSERT(config3.tanks[3].volume < 500.0f);
     TEST_ASSERT(config3.tanks[3].temp > 35.0f);
     TEST_ASSERT(config3.tanks[3].conc > 0.3f && config3.tanks[3].conc < 0.5f);
+}
+
+// ==================== LOGGING TESTS ====================
+
+void test_logging_functionality(void) {
+ConfigData test_config;
+    read_csv_file_config(&test_config, config1_path);
+    
+    // Log the current state
+    log_config_data_interval(&test_config, 1);
+    
+    // Check if log file was created and contains expected data
+    FILE* log_file = fopen("../../app/output/log.txt", "r");
+    TEST_ASSERT_NOT_NULL(log_file);
+    
+    char buffer[256];
+    fgets(buffer, sizeof(buffer), log_file);
+    TEST_ASSERT(strstr(buffer, "Time = 1s") != NULL);
+    
+    fclose(log_file);
 }
 
 // ==================== ERROR HANDLING TESTS ====================
@@ -323,15 +363,13 @@ void test_boundary_conditions3(void) {
     ConfigData test_config;
     read_csv_file_config(&test_config, config3_path);
     
-    // Set concentration to extreme value
+    // Set volume to extreme value
     test_config.tanks[3].volume = 510.0f;
-    
-    // Apply physics and check for concentration handling
+
+    // Apply physics and check for volume handling
     apply_rules(&test_config, rules3_path);
     int result = apply_physics(&test_config);
-    
-    
-    // Concentration should not exceed a defined maximum
+
     TEST_ASSERT(result == 1);
 }
 
@@ -361,6 +399,9 @@ int main(void) {
     RUN_TEST(test_complete_scenario_config1);
     RUN_TEST(test_complete_scenario_config2);
     RUN_TEST(test_complete_scenario_config3);
+
+    // Logging tests
+    RUN_TEST(test_logging_functionality);
     
     // Error handling tests
     RUN_TEST(test_boundary_conditions1_volume);
