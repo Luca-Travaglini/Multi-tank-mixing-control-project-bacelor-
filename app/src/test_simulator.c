@@ -21,7 +21,13 @@ int main(){
     chose_configuration(&filename[0], &rules_file_chosed[0]);
     ConfigData config;
     read_csv_file_config(&config, filename);
-    
+
+    // Inizialized boolean states
+    config.volume_state = false;
+    config.temp_state = false;
+    config.conc_state1 = false;
+    config.conc_state2 = false;
+
     printf("Inserisci l'intervallo di tempo (in secondi): ");
     scanf("%d", &intervallo);
 
