@@ -3,8 +3,8 @@
 #include "parser_file.h"
 
 
-// Dichiarazione della funzione log_config_data_interval
-void log_config_data_interval(ConfigData* config, int intervallo);
+// Function to log configuration data at specified intervals
+void log_config_data_interval(ConfigData* config, int interval);
 
 
 #endif // LOGGING_FILE_H

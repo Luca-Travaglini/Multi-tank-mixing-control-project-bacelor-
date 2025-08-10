@@ -3,14 +3,14 @@
 #include "../include/parser_file.h"
 #include "../include/logging_file.h"
 
-void log_config_data_interval(ConfigData* config, int intervallo) {
+void log_config_data_interval(ConfigData* config, int interval) {
     FILE* log_file = fopen("../../app/output/log.txt", "a");
     if (!log_file) {
-        perror("Impossibile aprire il file di log");
+        perror("impossible to open log file");
         return;
     }
 
-    fprintf(log_file, "Time = %ds\n", intervallo);
+    fprintf(log_file, "Time = %ds\n", interval);
         for(int i = 0; i < config->tank_count; i++) {
             if(config->tanks[i].id > 0) {
                 fprintf(log_file, " TANK %d: V=%.1f L, C=%.2f, T=%.1f °C\n",

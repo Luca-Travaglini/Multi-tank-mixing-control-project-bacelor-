@@ -13,6 +13,11 @@ void initializing_boolean_variable( ConfigData *config) {
     for (int i = 0; i < config->heater_count; i++) {
         config->heaters[i].state = false;
     }
+    config->volume_state = false;
+    config->temp_state = false;
+    config->conc_state1 = false;
+    config->conc_state2 = false;
+
 }
 
 
