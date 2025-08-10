@@ -1,11 +1,12 @@
 #ifndef rules_file_h
 #define rules_file_h
 #define MAX_RULES_LENGTH 20
+#define MAX_OPERATOR_LENGTH 5
 #include "parser_file.h"
 
 typedef struct {
     int tank_id;
-    const char* operator;  // "<" or ">"
+    const char operator[MAX_OPERATOR_LENGTH];  // "<" or ">"
     float threshold;
     const char action[MAX_RULES_LENGTH];    // "OPEN", "CLOSE", "START", "STOP", "TURN_ON", "TURN_OFF"
     const char device_id[MAX_RULES_LENGTH]; // ID of the actuator or heater

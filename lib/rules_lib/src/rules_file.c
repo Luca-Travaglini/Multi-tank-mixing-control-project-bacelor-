@@ -163,7 +163,7 @@ int apply_rules(ConfigData* config, const char* rules_file) {
                        condition_type, &rule.tank_id, operator, &rule.threshold, action, device_id) == 6) {
                 
                 // Copy parsed strings to the struct
-                rule.operator = strdup(operator);
+                strcpy((char*)rule.operator, operator);
                 strcpy((char*)rule.action, action);
                 strcpy((char*)rule.device_id, device_id);
                 strcpy((char*)rule.condition_type, condition_type);
@@ -179,8 +179,6 @@ int apply_rules(ConfigData* config, const char* rules_file) {
                     printf("Warning: Unknown condition type '%s' in rule: %s\n", condition_type, line);
                 }
                 
-                // Free the dynamically allocated operator string
-                free((void*)rule.operator);
             } else {
                 printf("Warning: Could not parse rule: %s\n", line);
             }
