@@ -1,4 +1,4 @@
-#Main tank of Temperature Controlled System
+#Main tank for Temperature Control
 TANK,ID=1,CAPACITY=1000,VOLUME=200,CONC=0.7,TEMP=28
 #Unlimited source tank -1
 TANK,ID=-1,CAPACITY=500,VOLUME=300,CONC=0.7,TEMP=15
@@ -9,6 +9,7 @@ VALVE,ID=V11,FROM=-1,TO=1,MAX_FLOW=10
 VALVE,ID=V21,FROM=-2,TO=1,MAX_FLOW=10
 #Pump from main tank to output
 PUMP,ID=P10,FROM=1,TO=0,MAX_FLOW=20
+#Main tank heater
 HEATER,ID=H1,TANK=1,POWER=5000,WATT_PER_DEGREE=10
 EVAP_COEFF=0.001
 DELTA_T=1.0
