@@ -20,7 +20,7 @@ void update_bool_states_and_pump(ConfigData* config) {
         Attuator* pump = find_actuator_by_id(config, "P13");
         if (pump) {
             pump->state = false;
-            printf("Not all boolean states true -> Pump P13 OFF\n");
+            //printf("Not all boolean states true -> Pump P13 OFF\n");
         }
     }
 }

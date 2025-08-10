@@ -1,6 +1,7 @@
 cmake_minimum_required( VERSION 3.10.2 )
 
-project( unity_lib
+project( unity_lib 
+	LANGUAGES C
 	DESCRIPTION "Unity come libreria"
 	)
 

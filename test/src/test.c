@@ -284,7 +284,7 @@ void test_complete_scenario_config3(void) {
 // ==================== LOGGING TESTS ====================
 
 void test_logging_functionality(void) {
-ConfigData test_config;
+    ConfigData test_config;
     read_csv_file_config(&test_config, config1_path);
     
     // Log the current state
