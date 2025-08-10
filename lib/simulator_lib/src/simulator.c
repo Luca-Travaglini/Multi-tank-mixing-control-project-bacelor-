@@ -109,13 +109,13 @@ int apply_physics(ConfigData* config) {
 
             config->tanks[i].temp = update_temp (config, V0, T0, &flow_in[0], &temp_in[0], tank->id);
 
-            // Controlla se il tank 3 ha raggiunto 500L
+            // Control if the tank 3 has reached 500L
             if (tank->id == 3 && config->tanks[i].volume >= 500.0f) {
                 printf("Tank 3 has reached %.1f L - Simulation terminated\n", config->tanks[i].volume);
-                return 1;  // Segnala terminazione
+                return 1;  // Signal termination
             }
         }
     }
-    return 0;  // Simulazione completata senza terminazione
+    return 0;  // Simulation completed without termination
 }
 
