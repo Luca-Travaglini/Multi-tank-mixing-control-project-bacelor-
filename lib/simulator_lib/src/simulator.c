@@ -29,7 +29,7 @@ float get_flow_out(ConfigData* config, int tank_id){
 
 float update_volume (ConfigData* config, float V0, float* flow_in, float flow_out) {
     float total_flow_in = 0.0f;
-    for (int i = 0; i < 3; i++){
+    for (int i = 0; i < config->actuator_count; i++){
         total_flow_in += flow_in[i];
     }
     float new_volume = V0 + (total_flow_in - flow_out) * config->delta_t - (config->evap_coeff * V0);
@@ -38,7 +38,7 @@ float update_volume (ConfigData* config, float V0, float* flow_in, float flow_ou
 
 float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float* conc_in, int tank_id){
     float total_flow = 0.0f;
-    for (int i = 0; i < 3; i++){
+    for (int i = 0; i < config->actuator_count; i++){
         total_flow += flow_in[i] * conc_in[i];
     }
 
@@ -59,7 +59,7 @@ float update_conc (ConfigData* config, float V0, float C0, float* flow_in, float
 
 float update_temp (ConfigData* config, float V0, float T0, float* flow_in, float* temp_in, int tank_id){
     float total_temp = 0.0f;
-    for (int i = 0; i < 3; i++){
+    for (int i = 0; i < config->actuator_count; i++){
         total_temp += flow_in[i] * temp_in[i];
     }
     
@@ -96,8 +96,7 @@ int apply_physics(ConfigData* config) {
             float temp_in[MAX_TANKS_IN] = {0.0f};
             float conc_in[MAX_TANKS_IN] = {0.0f};
             
-            
-            for(int j = 0; j < 3; j++){
+            for(int j = 0; j < config->actuator_count; j++){
                 get_input_data (config, j, tank->id, &flow_in[j], &temp_in[j], &conc_in[j]);
             }
 
