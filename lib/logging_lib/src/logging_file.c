@@ -34,7 +34,7 @@ void log_config_data_interval(ConfigData* config, int interval) {
         }
 
         fprintf(log_file, "\n");
-        //sleep(1);
+        sleep(1);
     
     fclose(log_file);
 
