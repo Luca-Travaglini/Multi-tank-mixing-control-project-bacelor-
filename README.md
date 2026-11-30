@@ -15,7 +15,7 @@ $$C(t+1) = \frac{C(t) \cdot V(t) + \sum P_{\text{in}} \cdot C_{\text{in}} \cdot 
 
 **Thermal Balance**
 
-$$T(t+1) = \frac{T(t) \cdot V(t) + \sum P_{\text{in}} \cdot T_{\text{in}} \cdot \Delta t + Q_{\text{heat}} \cdot \Delta t}{V(t+1)}, \quad Q_{\text{heat}} = \frac{\text{POWER}}{\text{WATT\_PER\_DEGREE}}$$
+$$T(t+1) = \frac{T(t) \cdot V(t) + \sum P_{\text{in}} \cdot T_{\text{in}} \cdot \Delta t + Q_{\text{heat}} \cdot \Delta t}{V(t+1)}, \quad Q_{\text{heat}} = \frac{\text{POWER}}{\text{WATT PER DEGREE}}$$
 
 By design convention, negative tank IDs (`tank_id < 0`) represent infinite external feed sources at constant concentration and temperature, `tank_id == 0` denotes an external drain, and positive IDs (`tank_id > 0`) identify active process tanks.
 
