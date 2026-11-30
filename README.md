@@ -5,12 +5,17 @@ Modular discrete-time simulation and closed-loop control software written in **C
 ## System Overview & Physical Model
 The simulator models interconnected tanks, on/off valves, transfer pumps, heaters, and virtual sensors operating at a configurable discrete time step ($\Delta t = 1.0\text{ s}$). At each simulation cycle, the physical engine updates tank states according to mass and energy conservation laws:
 
-* **Volume Balance:**
-  $$V(t+1) = V(t) + \sum P_{\text{in}} \cdot \Delta t - \sum P_{\text{out}} \cdot \Delta t - k_{\text{evap}} \cdot V(t)$$
-* **Concentration Balance (Perfect Mixing):**
-  $$C(t+1) = \frac{C(t) \cdot V(t) + \sum P_{\text{in}} \cdot C_{\text{in}} \cdot \Delta t}{V(t+1)}$$
-* **Thermal Balance:**
-  $$T(t+1) = \frac{T(t) \cdot V(t) + \sum P_{\text{in}} \cdot T_{\text{in}} \cdot \Delta t + Q_{\text{heat}} \cdot \Delta t}{V(t+1)}, \quad Q_{\text{heat}} = \frac{\text{POWER}}{\text{WATT\_PER\_DEGREE}}$$
+**Volume Balance**
+
+$$V(t+1) = V(t) + \sum P_{\text{in}} \cdot \Delta t - \sum P_{\text{out}} \cdot \Delta t - k_{\text{evap}} \cdot V(t)$$
+
+**Concentration Balance (Perfect Mixing)**
+
+$$C(t+1) = \frac{C(t) \cdot V(t) + \sum P_{\text{in}} \cdot C_{\text{in}} \cdot \Delta t}{V(t+1)}$$
+
+**Thermal Balance**
+
+$$T(t+1) = \frac{T(t) \cdot V(t) + \sum P_{\text{in}} \cdot T_{\text{in}} \cdot \Delta t + Q_{\text{heat}} \cdot \Delta t}{V(t+1)}, \quad Q_{\text{heat}} = \frac{\text{POWER}}{\text{WATT\_PER\_DEGREE}}$$
 
 By design convention, negative tank IDs (`tank_id < 0`) represent infinite external feed sources at constant concentration and temperature, `tank_id == 0` denotes an external drain, and positive IDs (`tank_id > 0`) identify active process tanks.
 
@@ -33,3 +38,15 @@ The project uses **CMake** to compile static libraries, the main simulator, and 
 mkdir build && cd build
 cmake ..
 make
+```
+
+* **Run the interactive simulator** (prompts for scenario `1–3` and simulation duration in seconds):
+  ```bash
+  ./app/Test_simulator
+  ```
+* **Run the unit test suite:**
+  ```bash
+  ./test/test_suite
+  ```
+
+All modules were verified using **Valgrind** to ensure memory safety and zero memory leaks.
